@@ -1,0 +1,49 @@
+# Keputusan implementasi
+
+Keputusan yang mengubah PRD dicatat di sini beserta alasannya. Perubahan yang menyentuh PRD diterapkan ke `PRD-Kuro.md` (v1.1).
+
+## D1 · Inti Blood dibangun di CI, bukan di Mac ini
+
+- **Keputusan (1 Jan 2027):** modul `kuro_core.wasm` dibangun GitHub Actions `macos-15` (arm64); artefak diambil lewat branch `built`.
+- **Alasan:** `docs/targets.md` Blood menyatakan `macos-x64` hanya *cross-compile* dengan floor macOS 15, dan tidak ada binary compiler untuk macOS Intel. Mac acuan adalah macOS 11.7.10 Intel.
+- **Konsekuensi:** push/fetch GitHub wajib jalan; `blood check`/`blood test` hanya bisa dijalankan di CI.
+
+## D2 · Runtime WASM: wasm3
+
+- **Keputusan:** wasm3 divendor sebagai target C di SwiftPM.
+- **Alasan:** interpreter MIT, kompilasi dalam hitungan detik dengan clang 13, jalan di macOS 11 Intel, sandbox tanpa syscall.
+- **Konsekuensi:** tanpa SIMD128 (`BLOOD_CPU=-mno-simd128`), satu thread, batas memori/waktu diatur konfigurasi wasm3.
+
+## D3 · AI memakai zrouter.dev, model `gpt-6-luna`, bukan lokal
+
+- **Keputusan (1 Jan 2027):** inferensi lewat `https://api.zrouter.dev/v1/chat/completions` (SSE), model `gpt-6-luna`; modul `llama.cpp`/GGUF dibatalkan.
+- **Alasan:** mesin acuan hanya 2 core Haswell dengan 4 GB RAM dan disk 6,8 GB bebas; inferensi lokal 1–3B akan menembus target PRD §12 dan menghabiskan RAM/disk.
+- **Konsekuensi:** PRD §1 syarat mutlak berubah; T09/T10 ditulis ulang; T11 ditambahkan; biaya ~$0,000018 per pertanyaan.
+- **Terbuka:** kebijakan retensi prompt zrouter.dev belum dibaca — wajib sebelum pilot.
+
+## D4 · Izin AI: sekali di onboarding, lalu otomatis
+
+- **Keputusan (1 Jan 2027):** onboarding menampilkan bentuk payload, satu centang memberi izin; sesudahnya pengiriman otomatis; ada indikator jaringan dan tombol **Jeda kirim AI** yang menghentikan egress tanpa menyalakan pencatatan kembali.
+- **Alasan:** memenuhi kendali pengguna PRD §5 tanpa menggeser tanggung jawab ke setiap pertanyaan.
+- **Konsekuensi:** state `ai_consent` + `ai_enabled` persisten; permintaan saat dijeda ditolak lokal dan tidak diantrekan; payload dibatasi 8 potongan × 400 karakter.
+
+## D5 · Tanpa Xcode, tanpa SwiftPM
+
+- **Keputusan:** `swiftc` langsung dari `scripts/build_app.sh`; `.app` dirakit manual; ditandatangani ad-hoc (`CODESIGN_IDENTITY` dapat diisi identitas self-signed `"Kuro Local"`).
+- **Alasan:** SwiftPM 5.5 gagal di mesin ini — `swift build` berhenti di `xcrun: error: unable to find utility "xctest"`, karena Command Line Tools saja tidak menyertakan `xctest`. Xcode 13.x tidak bisa dipasang: disk hanya 6,8 GB bebas.
+- **Konsekuensi:** `host/Sources` dikompilasi sebagai satu modul Swift (folder `KuroCapture`, `KuroStore`, dst. menjadi bagian modul yang sama); modul C vendored ditautkan sebagai `.a` di `build/`; tidak ada XCTest (uji host memakai skrip di `tests/`); tidak ada Instruments — ukur dengan `top`, `sample`, `powermetrics`, `lsof`. Identitas self-signed tetap dibutuhkan M2 agar ACL Keychain tidak berubah tiap build.
+
+## D6 · Lingkup pilot pertama
+
+- **Keputusan:** hanya TextEdit yang boleh dibaca teksnya; data uji sampai M4 selesai.
+- **Alasan:** PRD §15 "Batas rekaman".
+
+## Terbuka
+
+| Item | Pemilik | Kapan |
+| --- | --- | --- |
+| Auth GitHub di Mac acuan (PAT di `osxkeychain` atau token MCP) | pemilik | sebelum M0 |
+| Kebijakan retensi zrouter.dev | pemilik | sebelum pilot |
+| Kunci `zr_…` untuk workspace zrouter | pemilik | sebelum M3 |
+| Ruang disk ≥ 4 GB | pemilik | sebelum pilot |
+| Kunci versi (Blood, wasm3, SQLCipher, LLVM) | pengembang | setelah M0 |

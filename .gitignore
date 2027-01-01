@@ -1,0 +1,7 @@
+.build/
+build/
+dist/
+host/Resources/kuro_core.wasm
+.DS_Store
+.env
+*.key

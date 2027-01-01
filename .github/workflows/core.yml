@@ -1,0 +1,67 @@
+name: core
+
+on:
+  push:
+    paths:
+      - 'core/**'
+      - '.github/workflows/core.yml'
+  pull_request:
+    paths:
+      - 'core/**'
+      - '.github/workflows/core.yml'
+  workflow_dispatch:
+
+jobs:
+  wasm:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Blood compiler
+        run: |
+          set -eu
+          curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/HEAD/tools/install/install.sh -o "$RUNNER_TEMP/install.sh"
+          sh "$RUNNER_TEMP/install.sh"
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+          "$HOME/.blood/bin/blood" --version
+
+      - name: wasm toolchain
+        run: brew install llvm lld
+
+      - name: check, test, build wasm
+        env:
+          BLOOD_CC: /opt/homebrew/opt/llvm/bin/clang
+          BLOOD_WASM_LD: /opt/homebrew/opt/llvm/bin/wasm-ld
+          BLOOD_CPU: -mno-simd128
+        run: |
+          set -eu
+          mkdir -p dist
+          cd core
+          blood check
+          blood test
+          blood build kuro_core --target wasm32-unknown-unknown --emit cdylib -o ../dist/kuro_core.wasm
+          cd ..
+          shasum -a 256 dist/kuro_core.wasm > dist/kuro_core.wasm.sha256
+          cat dist/kuro_core.wasm.sha256
+          test -s dist/kuro_core.wasm
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kuro_core-wasm
+          path: dist/
+
+      - name: publish artefak ke branch built
+        if: github.event_name == 'push'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          tmp=$(mktemp -d)
+          cp dist/kuro_core.wasm dist/kuro_core.wasm.sha256 "$tmp/"
+          cd "$tmp"
+          git init -q
+          git add -A
+          git -c user.name=kuro-ci -c user.email=kuro-ci@users.noreply.github.com commit -q -m "core wasm $GITHUB_SHA"
+          git push -f "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" HEAD:refs/heads/built

@@ -1,0 +1,48 @@
+/// Inti logika Kuro: izin, sesi, deduplikasi, kueri, peringkat bukti, validasi tindakan, retensi.
+/// Kontrak host<->inti: docs/contracts/core-api.md. Modul ini tidak menyentuh disk, jaringan, atau shell.
+namespace kuro_core
+
+/// Versi skema kontrak. Dinaikkan saat bentuk permintaan atau balasan berubah.
+@export("kuro_schema_version")
+pub fn schema_version() -> u32 { 1u32 }
+
+/// FNV-1a 64-bit atas byte: deterministik lintas mesin, dipakai gerbang M0.
+priv fn fnv1a(bytes: [u8]) -> u64 {
+    let h: u64 = 14695981039346656037
+    let prime: u64 = 1099511628211
+    for i in 0..bytes.len() {
+        h = h ^ bytes[i].to_u64()
+        h = h * prime
+    }
+    h
+}
+
+/// Sidik permintaan. Byte yang sama harus menghasilkan angka yang sama di mesin build dan di Big Sur.
+@export("kuro_digest")
+pub fn digest(request: [u8]) -> u64 { fnv1a(request) }
+
+/// Tulis balasan JSON ke `out`, kembalikan panjang penuh walau buffer yang diberikan kurang.
+@export("kuro_decide")
+pub fn decide(request: [u8], mut out: [u8]) -> u64 {
+    let reply: Vec<u8> = []
+    if request.len() == 0 {
+        reply.push_bytes(b"{\"schema_version\":1,\"decision\":\"reject\",\"reason\":\"empty_request\"}")
+    } else {
+        reply.push_bytes(b"{\"schema_version\":1,\"decision\":\"allow\"}")
+    }
+    let _ = std.slice.copy_bytes(mut out, reply)
+    reply.len()
+}
+
+test "digest is stable" {
+    assert digest(b"abc") == digest(b"abc")
+    assert digest(b"abc") != digest(b"abd")
+    assert digest(b"") != 0
+}
+
+test "decide writes a reply" {
+    let ok: [u8; 64] = [0; 64]
+    assert decide(b"{\"request_id\":\"1\"}", mut ok) > 0
+    let empty: [u8; 64] = [0; 64]
+    assert decide(b"", mut empty) > 0
+}
