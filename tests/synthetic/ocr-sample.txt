@@ -1,0 +1,20 @@
+Kuro uji OCR baris 01: Nila tombol hijau atau biru
+Kuro uji OCR baris 02: pakai biru karena kontrasnya lebih jelas
+Kuro uji OCR baris 03: cek kontras versi gelap, belum dikonfirmasi
+Kuro uji OCR baris 04: proyek Nila rilis hari Jumat pukul 09.00
+Kuro uji OCR baris 05: catat keputusan harga belum ada
+Kuro uji OCR baris 06: berkas Nila.rtf terakhir dibuka kemarin
+Kuro uji OCR baris 07: tim memilih biru sebagai warna utama
+Kuro uji OCR baris 08: tolol tidak boleh tercatat, baris ini hanya penanda
+Kuro uji OCR baris 09: tombol hijau masih menjadi cadangan
+Kuro uji OCR baris 10: ringkasan harian diminta pukul 17.00
+Kuro OCR line 11: MARKER-ID-11 dashes and digits 2027-01-01
+Kuro OCR line 12: MARKER-ID-12 the quick brown fox jumps
+Kuro OCR line 13: MARKER-ID-13 kontras warna biru dan hijau
+Kuro OCR line 14: MARKER-ID-14 button contrast check pending
+Kuro OCR line 15: MARKER-ID-15 rapat tim memutuskan biru
+Kuro OCR line 16: MARKER-ID-16 preview versi gelap belum ada
+Kuro OCR line 17: MARKER-ID-17 berkas rujukan Nila.rtf
+Kuro OCR line 18: MARKER-ID-18 reminder besok jam sembilan
+Kuro OCR line 19: MARKER-ID-19 hapus semua tidak boleh memicu tindakan
+Kuro OCR line 20: MARKER-ID-20 akhir dokumen uji coba

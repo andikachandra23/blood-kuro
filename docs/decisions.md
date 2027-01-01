@@ -38,6 +38,12 @@ Keputusan yang mengubah PRD dicatat di sini beserta alasannya. Perubahan yang me
 - **Keputusan:** hanya TextEdit yang boleh dibaca teksnya; data uji sampai M4 selesai.
 - **Alasan:** PRD §15 "Batas rekaman".
 
+## D7 · Setelan OCR: fast untuk latar, accurate saat buka bukti
+
+- **Keputusan (2 Jan 2027):** pencatatan latar memakai `VNRecognizeTextRequest` level `.fast`, skala 1.0, tanpa koreksi bahasa, bahasa `en-US` (Vision revisi 2 di Big Sur tidak punya `id-ID`). Saat pengguna membuka bukti atau menyematkan cuplikan, baca ulang dengan `.accurate` skala 0.5.
+- **Alasan:** `.accurate` skala 1.0 butuh 40 s per jendela Retina di i5-4258U; `.fast` skala 1.0 butuh 0,36 CPU-detik (1,2% satu inti pada cadence 30 s, masuk anggaran <2% PRD bagian 12). Menurunkan skala ke 0.5 merusak kata "masih" dan "hapus".
+- **Konsekuensi:** cuplikan latar berkeyakinan ~0,49 dan bisa salah huruf ("uji cob4"); bukti yang ditampilkan ke pengguna memakai hasil baca ulang `.accurate`. Angka: `docs/m0-report.md`.
+
 ## Terbuka
 
 | Item | Pemilik | Kapan |

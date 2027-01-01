@@ -15,6 +15,11 @@ Dikunci setelah gate M0 (PRD §15). Sampai itu, angka di bawah adalah yang sedan
 | Capture | `NSWorkspace` + `CGWindowListCreateImage` | belum diukur | ScreenCaptureKit butuh macOS 12.3 |
 | Login item | `SMLoginItemSetEnabled` + helper | belum dibuat | `shortcut:` SMAppService butuh macOS 13 |
 
+## Catatan build di Mac acuan
+
+- `swiftc -Onone` satu berkas: di bawah 25 detik. `swiftc -O` (seluruh modul, AppKit) belum selesai setelah 15 menit saat mesin dibebani (load 45-70). Untuk pengembangan: `OPT=-Onone sh scripts/build_app.sh`.
+- `swift build` (SwiftPM) gagal di CLT-only: `unable to find utility "xctest"`. Lihat D5.
+
 ## Prasyarat mesin yang belum beres
 
 - **Auth GitHub** belum ada di Mac ini (MCP 401, `gh` tidak ada, `credential.helper` kosong): push dan `scripts/fetch_core.sh` belum bisa jalan.

@@ -17,7 +17,7 @@ for lib in build/libwasm3.a build/libsqlcipher.a; do
 done
 
 # shellcheck disable=SC2086
-swiftc -O -target x86_64-apple-macosx11.0 -sdk "$SDK" -framework AppKit $LIBS $SRC \
+swiftc "${OPT:--O}" -target x86_64-apple-macosx11.0 -sdk "$SDK" -framework AppKit $LIBS $SRC \
   -o "$APP/Contents/MacOS/Kuro"
 
 cp host/Resources/Info.plist "$APP/Contents/Info.plist"
