@@ -16,14 +16,28 @@ guard let front = NSWorkspace.shared.frontmostApplication else {
 }
 print("terdepan: \(front.localizedName ?? "?") (\(front.bundleIdentifier ?? "?")) pid \(front.processIdentifier)")
 
-let pid = front.processIdentifier
+var pid = front.processIdentifier
 let info = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+
+// TARGET=Kuro: ambil jendela milik aplikasi itu, bukan aplikasi terdepan.
+if let target = ProcessInfo.processInfo.environment["TARGET"] {
+    for window in info {
+        if let owner = window[kCGWindowOwnerName as String] as? String, owner == target,
+           let ownerPid = window[kCGWindowOwnerPID as String] as? Int32 {
+            pid = ownerPid
+            print("target dari TARGET: \(owner) pid \(ownerPid)")
+            break
+        }
+    }
+}
 
 var bestID = CGWindowID(0)
 var bestArea = 0.0
 for window in info {
     guard window[kCGWindowOwnerPID as String] as? Int32 == pid else { continue }
-    guard window[kCGWindowLayer as String] as? Int == 0 else { continue }
+    if ProcessInfo.processInfo.environment["TARGET"] == nil {
+        guard window[kCGWindowLayer as String] as? Int == 0 else { continue }
+    }
     guard let bounds = window[kCGWindowBounds as String] as? [String: Any],
           let rect = CGRect(dictionaryRepresentation: bounds as CFDictionary) else { continue }
     let area = Double(rect.width * rect.height)
