@@ -58,6 +58,11 @@ Penanda `MARKER-ID-nn`: 10 dari 10 terbaca di semua setelan.
 - Uji sambungan host ke modul WASM memakai modul Rust sementara (`wasm32-unknown-unknown`, cdylib) karena Blood belum bisa dibangun: `m3_ParseModule` -> `m3_LoadModule` -> `m3_FindFunction` -> `m3_CallV` -> `m3_GetResultsV`, lalu tulis 4 byte ke `m3_GetMemory` dan panggil fungsi yang membacanya.
   Hasil: `kuro_schema_version = 1`, memori linear 1.048.576 byte, `kuro_sum = 449` (benar). Modul tanpa impor WASI dimuat dan dipanggil tanpa impor yang dibutuhkan host.
 
+### Harness Gate 1 (siap, sudah diuji dengan stub)
+
+- `tests/core_harness.c` + `scripts/probe_core.sh`: memuat modul, menolak modul yang butuh impor, memanggil `kuro_schema_version` (harus 1), `kuro_digest`, `kuro_decide` untuk 1000 kejadian sintetis, lalu mencetak `gate1_golden=<hex> kasus=1000`.
+- Diuji 2 Jan 2027 memakai stub Rust `wasm32-unknown-unknown` di `/tmp` (bukan bagian repo): `kuro_schema_version = 1`, memori linear 1.114.112 byte, `contoh balasan[0]: {"schema_version":1,"decision":"allow"}`, `gate1_golden=6a9c38fd68607c54`. Angka stub ini bukan angka Blood; dipakai hanya untuk membuktikan harness bekerja.
+
 ### Yang belum
 
 - Artefak `kuro_core.wasm` dari Blood: butuh auth GitHub untuk push repo dan menjalankan CI `.github/workflows/core.yml`.
