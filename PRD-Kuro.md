@@ -103,7 +103,7 @@ Kuro adalah kucing hitam kecil bermata kuning keemasan. Siluet telinga dan ekor 
 
 ### K01 · Perilaku desktop
 
-- Posisi awal di sudut kanan bawah area kerja, berjarak 16 pt dari tepi yang bebas Dock. Ukuran awal 72 pt, dapat diubah antara 48 dan 120 pt.
+- Posisi awal di sudut kanan bawah area kerja, berjarak 16 pt dari tepi yang bebas Dock. Ukuran awal 140 pt, dapat diubah antara 96 dan 220 pt. Kucing berbadan penuh (kepala, telinga, mata, kumis, badan, kaki, ekor). Saat mencatat ia berjalan pelan di tepi bawah area kerja lalu duduk beristirahat; saat mati atau dijeda ia tidur menggulung. Animasi berhenti saat tidak ada keadaan yang perlu ditampilkan.
 - Seret untuk memindahkan dan menempel ke sudut terdekat. Simpan posisi per layar. Saat monitor dilepas, pindahkan ke area terlihat di layar utama.
 - Klik membuka panel 360 × 440 pt ke arah ruang kosong. Klik kanan membuka menu cepat. Esc menutup panel dan mengembalikan fokus. Area transparan meneruskan klik.
 - Jangan mengambil fokus saat diam. Sembunyikan kucing saat layar penuh secara bawaan. Status tetap dapat diperiksa lewat menu bar dan pintasan yang bisa diganti.

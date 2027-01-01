@@ -21,7 +21,7 @@ final class KuroState {
     private(set) var permissions = Permissions()
     var aiConsent = false { didSet { defaults.set(aiConsent, forKey: "aiConsent") } }
     var aiSendEnabled = false { didSet { defaults.set(aiSendEnabled, forKey: "aiSendEnabled") } }
-    var catSize: CGFloat = 72 { didSet { defaults.set(Double(catSize), forKey: "catSize") } }
+    var catSize: CGFloat = 140 { didSet { defaults.set(Double(catSize), forKey: "catSize") } }
     private(set) var catPositions: [String: [Double]] = [:]
 
     private init() {
@@ -33,7 +33,7 @@ final class KuroState {
         aiConsent = defaults.bool(forKey: "aiConsent")
         aiSendEnabled = defaults.bool(forKey: "aiSendEnabled")
         let size = defaults.double(forKey: "catSize")
-        if size >= 48 && size <= 120 { catSize = CGFloat(size) }
+        if size >= 96 && size <= 220 { catSize = CGFloat(size) }
         catPositions = (defaults.dictionary(forKey: "catPosition") as? [String: [Double]]) ?? [:]
     }
 

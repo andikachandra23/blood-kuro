@@ -1,6 +1,6 @@
 import AppKit
 
-/// Panel kucing: borderless, tidak pernah menjadi key, tidak merebut fokus saat diam (PRD bagian 4).
+/// Panel kucing: borderless, tidak pernah menjadi key, tidak merebut fokus saat diam.
 final class CatWindow: NSPanel {
     init(state: KuroState) {
         let size = state.catSize
@@ -20,12 +20,22 @@ final class CatWindow: NSPanel {
     override var canBecomeMain: Bool { false }
 }
 
-/// Penempatan kucing: sudut kanan bawah 16 pt, tempel ke sudut terdekat, ingat per layar.
+/// Menggerakkan dan menganimasikan kucing: berjalan pelan di tepi bawah area kerja saat mencatat,
+/// duduk beristirahat, dan tidur menggulung saat mati atau dijeda.
 final class CatController {
     private let state: KuroState
     let window: CatWindow
     private let view: CatView
     var onOpenPanel: (() -> Void)?
+
+    private var timer: Timer?
+    private var targetX: CGFloat?
+    private var restingUntil: Date?
+    private var facing: CGFloat = 1
+    private var tickCount = 0
+
+    /// Kecepatan jalan tenang, pt per detik.
+    private let walkSpeed: CGFloat = 24
 
     init(state: KuroState) {
         self.state = state
@@ -37,7 +47,10 @@ final class CatController {
         view.onDragEnd = { [weak self] in self?.snapAndRemember() }
         NotificationCenter.default.addObserver(self, selector: #selector(screensChanged),
                                                name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        timer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in self?.tick() }
     }
+
+    deinit { timer?.invalidate() }
 
     func place() {
         guard let screen = NSScreen.main else { return }
@@ -51,12 +64,71 @@ final class CatController {
                 return
             }
         }
-        // Bawaan: sudut kanan bawah, 16 pt dari tepi area yang bebas Dock.
         window.setFrameOrigin(NSPoint(x: screen.visibleFrame.maxX - size - 16,
                                       y: screen.visibleFrame.minY + 16))
     }
 
-    func refresh() { view.needsDisplay = true }
+    func refresh() {
+        if state.recording == .active {
+            view.pose = targetX == nil ? CatPose.sit : CatPose.walk
+        } else {
+            view.pose = CatPose.sleep
+        }
+        view.needsDisplay = true
+    }
+
+    /// Satu langkah: 20 fps saat berjalan, 5 fps saat tidur supaya CPU tetap kecil (PRD bagian 12).
+    private func tick() {
+        tickCount += 1
+        switch state.recording {
+        case .active:
+            view.facing = facing
+            view.advance(0.05)
+            stepWalk(dt: 0.05)
+        case .paused, .off:
+            view.pose = .sleep
+            view.closeEyes()
+            if tickCount % 4 == 0 {
+                view.facing = 1
+                view.advance(0.2)
+            }
+        }
+    }
+
+    private func stepWalk(dt: CGFloat) {
+        guard let screen = window.screen ?? NSScreen.main else { return }
+        let visible = screen.visibleFrame
+        let size = window.frame.size
+        let bottomY = visible.minY + 16
+
+        if let until = restingUntil, until > Date() {
+            view.pose = .sit
+            if abs(window.frame.origin.y - bottomY) > 1 {
+                window.setFrameOrigin(NSPoint(x: window.frame.origin.x, y: bottomY))
+            }
+            return
+        }
+
+        guard let target = targetX else {
+            let span = visible.maxX - size.width - 16 - (visible.minX + 16)
+            targetX = visible.minX + 16 + CGFloat.random(in: 0..<max(span, 1))
+            restingUntil = nil
+            return
+        }
+
+        let current = window.frame.origin.x
+        let delta = target - current
+        if abs(delta) < 1 {
+            targetX = nil
+            restingUntil = Date().addingTimeInterval(CGFloat.random(in: 2.5...7.0))
+            view.pose = .sit
+            return
+        }
+        facing = delta > 0 ? 1 : -1
+        let step = min(abs(delta), walkSpeed * dt)
+        window.setFrameOrigin(NSPoint(x: current + (delta > 0 ? step : -step), y: bottomY))
+        view.pose = .walk
+    }
 
     @objc private func screensChanged() { keepVisible() }
 
@@ -68,6 +140,8 @@ final class CatController {
         let y = (window.frame.midY < visible.midY) ? visible.minY + 16 : visible.maxY - size.height - 16
         window.setFrameOrigin(NSPoint(x: x, y: y))
         state.rememberCatPosition(window.frame.origin, screen: screen)
+        targetX = nil
+        restingUntil = Date().addingTimeInterval(8)
     }
 
     private func keepVisible() {
@@ -75,6 +149,7 @@ final class CatController {
         if !visibleAnywhere, let main = NSScreen.main {
             window.setFrameOrigin(NSPoint(x: main.visibleFrame.maxX - window.frame.width - 16,
                                           y: main.visibleFrame.minY + 16))
+            targetX = nil
         }
     }
 

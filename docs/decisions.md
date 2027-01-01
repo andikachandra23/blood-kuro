@@ -46,6 +46,13 @@ Keputusan yang mengubah PRD dicatat di sini beserta alasannya. Perubahan yang me
 - **Alasan:** `.accurate` skala 1.0 butuh 40 s per jendela Retina di i5-4258U; `.fast` skala 1.0 butuh 0,36 CPU-detik (1,2% satu inti pada cadence 30 s, masuk anggaran <2% PRD bagian 12). Menurunkan skala ke 0.5 merusak kata "masih" dan "hapus".
 - **Konsekuensi:** cuplikan latar berkeyakinan ~0,49 dan bisa salah huruf ("uji cob4"); bukti yang ditampilkan ke pengguna memakai hasil baca ulang `.accurate`. Angka: `docs/m0-report.md`.
 
+## D8 · Kucing badan penuh, lebih besar, berjalan sendiri
+
+- **Keputusan (2 Jan 2027, permintaan pemilik):** ukuran awal 140 pt, rentang 96-220 pt (PRD bagian 4 ikut diubah dari 48-120 / 72). Kucing digambar badan penuh dan punya tiga pose: `sit`, `walk`, `sleep`.
+- **Alasan:** pemilik meminta bentuk lebih besar, badan penuh, dan animasi yang bagus.
+- **Perilaku:** saat `active` kucing berjalan pelan 24 pt/detik di tepi bawah area kerja, berhenti duduk 2,5-7 detik, lalu jalan lagi ke titik acak; saat `off`/`paused` tidur menggulung dengan "z" pelan. Animasi 20 fps saat berjalan, 5 fps saat tidur (hemat CPU, PRD bagian 12). Seret pengguna memindahkan kucing lalu menempel ke sudut terdekat dan menunda jalan 8 detik.
+- **Konsekuensi:** area transparan di luar kotak 82%x86% tengah tetap meneruskan klik (hitTest).
+
 ## Terbuka
 
 | Item | Pemilik | Kapan |

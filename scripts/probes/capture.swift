@@ -67,7 +67,15 @@ if bestID == 0 {
     }
     print("aplikasi terdepan tanpa jendela; target: jendela milik \(owner)")
 }
-print("jendela \(bestID), luas \(Int(bestArea)) pt²")
+var origin = NSPoint.zero
+for window in info {
+    if let number = window[kCGWindowNumber as String] as? Int, CGWindowID(number) == bestID,
+       let bounds = window[kCGWindowBounds as String] as? [String: Any],
+       let rect = CGRect(dictionaryRepresentation: bounds as CFDictionary) {
+        origin = rect.origin
+    }
+}
+print("jendela \(bestID), luas \(Int(bestArea)) pt², posisi x=\(Int(origin.x)) y=\(Int(origin.y))")
 
 let tShot = CFAbsoluteTimeGetCurrent()
 guard let image = CGWindowListCreateImage(.null, .optionIncludingWindow, bestID, [.boundsIgnoreFraming, .bestResolution]) else {
