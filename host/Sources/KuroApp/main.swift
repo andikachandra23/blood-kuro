@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var panel: KuroPanel?
     private var hotKeys: HotKeys?
     private var pauseTimer: Timer?
+    private var capture: ActivityCapture?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let panel = KuroPanel(state: state)
@@ -39,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         pauseTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
             self?.expireTimedPause()
         }
+        capture = ActivityCapture(state: state, store: Store.shared)
         refreshStatus()
     }
 
@@ -69,6 +71,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func refreshStatus() {
+        capture?.stateChanged()
         cat?.refresh()
         panel?.refresh()
         statusItem?.button?.title = "Kuro"

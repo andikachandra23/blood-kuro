@@ -82,7 +82,19 @@ final class KuroPanel: NSPanel {
         case 0:
             body.stringValue = "Belum ada AI. Izin jawaban AI dan kunci zrouter diatur di onboarding; tanpa itu pencarian teks tetap jalan."
         case 1:
-            body.stringValue = "Linimasa kosong. Pencatatan aplikasi dan teks layar baru aktif setelah kamu memilih aplikasi yang diizinkan di onboarding."
+            let rows = Store.shared.todayActivities()
+            if rows.isEmpty {
+                body.stringValue = "Linimasa kosong. Pencatatan aplikasi aktif setelah kamu memilih aplikasi yang diizinkan, lalu menekan Mulai mencatat."
+            } else {
+                let formatter = DateFormatter()
+                formatter.dateFormat = "HH.mm"
+                body.stringValue = rows.map { row in
+                    let start = formatter.string(from: Date(timeIntervalSince1970: TimeInterval(row.start)))
+                    let end = formatter.string(from: Date(timeIntervalSince1970: TimeInterval(row.end)))
+                    let minutes = max(0, (row.end - row.start) / 60)
+                    return "\(start)–\(end)  \(row.name)  ·  \(minutes) mnt"
+                }.joined(separator: "\n")
+            }
         default:
             body.stringValue = "Belum ada catatan, keputusan, atau pin. Catatan manual akan muncul di sini."
         }
