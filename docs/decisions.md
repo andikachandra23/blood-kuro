@@ -6,7 +6,8 @@ Keputusan yang mengubah PRD dicatat di sini beserta alasannya. Perubahan yang me
 
 - **Keputusan (2 Jan 2027):** modul `kuro_core.wasm` dibangun GitHub Actions **`ubuntu-24.04`** (x86_64) dengan binary Blood `linux-x86_64`; artefak diambil lewat branch `built`.
 - **Alasan:** `docs/targets.md` Blood menyatakan `macos-x64` hanya *cross-compile* dengan floor macOS 15, dan tidak ada binary compiler untuk macOS Intel. Runner `macos-15` (arm64) ditolak untuk repo privat (`startup_failure` pada run pertama), sedangkan binary Blood `linux-x86_64` tersedia dan menit runner Linux ditagih 1x, bukan 10x. Target `wasm32` tidak peduli OS host.
-- **Sekat (2 Jan 2027):** repo `andikachandra23/blood-kuro` masih privat dan setiap workflow di sana berakhir `startup_failure`, termasuk workflow probe minimal (`echo ok`) di `ubuntu-latest`. Di akun yang sama, repo publik berjalan normal (`success`) dan semua repo privat gagal. Jadi ini batas Actions untuk repo privat (kuota menit atau batas belanja), bukan YAML. Pilihan: publikkan repo, isi menit/batas belanja, atau build di mesin lain.
+- **Sekat (2 Jan 2027):** repo `andikachandra23/blood-kuro` dipublikkan atas keputusan pemilik, tetapi run #3 gagal sebelum langkah pertama dalam 3 detik dengan `steps: []`. Anotasi check-run: "The job was not started because your account is locked due to a billing issue." Jadi penghalangnya ada di akun GitHub (penagihan), bukan YAML atau runner. Perbaikan: selesaikan di https://github.com/settings/billing. Setelah akun pulih, cukup `workflow_dispatch`.
+- **Implikasi publik:** kode dan PRD kini publik di GitHub; arsip pribadi tetap lokal dan terenkripsi. Rilis aplikasi tetap seperti PRD bagian 15 (penggunaan pribadi, tanpa penandatanganan/notarisasi).
 - **Konsekuensi:** push/fetch GitHub wajib jalan; `blood check`/`blood test` hanya bisa dijalankan di CI.
 
 ## D2 · Runtime WASM: wasm3
