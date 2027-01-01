@@ -13,7 +13,7 @@ on:
 
 jobs:
   wasm:
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -28,12 +28,15 @@ jobs:
           "$HOME/.blood/bin/blood" --version
 
       - name: wasm toolchain
-        run: brew install llvm lld
+        run: |
+          set -eu
+          sudo apt-get update -qq
+          sudo apt-get install -qq -y clang lld
 
       - name: check, test, build wasm
         env:
-          BLOOD_CC: /opt/homebrew/opt/llvm/bin/clang
-          BLOOD_WASM_LD: /opt/homebrew/opt/llvm/bin/wasm-ld
+          BLOOD_CC: /usr/bin/clang
+          BLOOD_WASM_LD: /usr/bin/wasm-ld
           BLOOD_CPU: -mno-simd128
         run: |
           set -eu
@@ -43,7 +46,7 @@ jobs:
           blood test
           blood build kuro_core --target wasm32-unknown-unknown --emit cdylib -o ../dist/kuro_core.wasm
           cd ..
-          shasum -a 256 dist/kuro_core.wasm > dist/kuro_core.wasm.sha256
+          sha256sum dist/kuro_core.wasm > dist/kuro_core.wasm.sha256
           cat dist/kuro_core.wasm.sha256
           test -s dist/kuro_core.wasm
 

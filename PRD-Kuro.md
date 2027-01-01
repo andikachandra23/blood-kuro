@@ -13,7 +13,7 @@ Kuro duduk di sudut layar, mencatat aktivitas yang diizinkan, lalu membantu pemi
 ### Perubahan v1.1
 
 - **Inferensi tidak lagi lokal.** Jawaban AI memakai `https://api.zrouter.dev` dengan model `gpt-6-luna`, hanya setelah izin sekali saat onboarding, dan dapat dihentikan dengan **Jeda kirim AI**. Lihat §2, §5, §8, §10, §11, §12, §13, §14, §15.
-- **Inti Blood dibangun di CI.** Compiler Blood tidak berjalan di macOS Intel, jadi modul WebAssembly dibangun di runner `macos-15` dan diambil sebagai artefak (§11).
+- **Inti Blood dibangun di CI.** Compiler Blood tidak berjalan di macOS Intel, jadi modul WebAssembly dibangun di runner CI Linux dan diambil sebagai artefak (§11).
 - Rincian keputusan: `docs/decisions.md`. Kontrak host–inti: `docs/contracts/core-api.md`.
 
 ### Isi dokumen
@@ -263,7 +263,7 @@ Ekspor Markdown atau JSON hanya untuk cakupan yang dipilih. Beri peringatan bahw
 
 Perangkat acuan menjalankan macOS 11.7.10 pada Intel x86_64. Dokumentasi Blood dari Anomaly menyebut target macOS Intel hanya untuk kompilasi silang dengan batas bawah macOS 15. Target WebAssembly tersedia. Menurunkan versi minimum proyek Xcode saja tidak membuktikan kompatibilitas Blood. Lihat sumber A dan B pada bagian 15.
 
-> Usulan utama adalah membangun modul Blood ke WebAssembly di runner CI `macos-15` — compiler Blood tidak berjalan di macOS Intel — lalu menyertakannya dalam aplikasi AppKit yang berjalan sepenuhnya di Big Sur. Kompatibilitas gabungan ini belum teruji.
+> Usulan utama adalah membangun modul Blood ke WebAssembly di runner CI Linux — compiler Blood tidak berjalan di macOS Intel — lalu menyertakannya dalam aplikasi AppKit yang berjalan sepenuhnya di Big Sur. Kompatibilitas gabungan ini belum teruji.
 
 | Komponen | Tanggung jawab dan batas |
 | --- | --- |
