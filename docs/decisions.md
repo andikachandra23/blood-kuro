@@ -6,6 +6,7 @@ Keputusan yang mengubah PRD dicatat di sini beserta alasannya. Perubahan yang me
 
 - **Keputusan (2 Jan 2027):** modul `kuro_core.wasm` dibangun GitHub Actions **`ubuntu-24.04`** (x86_64) dengan binary Blood `linux-x86_64`; artefak diambil lewat branch `built`.
 - **Alasan:** `docs/targets.md` Blood menyatakan `macos-x64` hanya *cross-compile* dengan floor macOS 15, dan tidak ada binary compiler untuk macOS Intel. Runner `macos-15` (arm64) ditolak untuk repo privat (`startup_failure` pada run pertama), sedangkan binary Blood `linux-x86_64` tersedia dan menit runner Linux ditagih 1x, bukan 10x. Target `wasm32` tidak peduli OS host.
+- **Sekat (2 Jan 2027):** repo `andikachandra23/blood-kuro` masih privat dan setiap workflow di sana berakhir `startup_failure`, termasuk workflow probe minimal (`echo ok`) di `ubuntu-latest`. Di akun yang sama, repo publik berjalan normal (`success`) dan semua repo privat gagal. Jadi ini batas Actions untuk repo privat (kuota menit atau batas belanja), bukan YAML. Pilihan: publikkan repo, isi menit/batas belanja, atau build di mesin lain.
 - **Konsekuensi:** push/fetch GitHub wajib jalan; `blood check`/`blood test` hanya bisa dijalankan di CI.
 
 ## D2 · Runtime WASM: wasm3
