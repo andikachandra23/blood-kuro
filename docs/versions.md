@@ -8,7 +8,7 @@ Dikunci setelah gate M0 (PRD §15). Sampai itu, angka di bawah adalah yang sedan
 | Toolchain host | Swift 5.5.2 + Command Line Tools (SDK 11.3/12), tanpa Xcode | terpasang | `swiftc` langsung; SwiftPM 5.5 tidak jalan di CLT-only (lihat D5) |
 | Compiler Blood | 0.0.30 (`macos-arm64`, dijalankan di runner `macos-15`) | belum dijalankan | Tidak ada binary untuk macOS Intel; lihat D1 |
 | Clang/`wasm-ld` untuk wasm | `/opt/homebrew/opt/llvm/bin/clang`, `wasm-ld` (brew, di runner) | belum dikunci | Kunci setelah build pertama lolos |
-| Runtime WASM | wasm3 (commit dikunci saat M0) | belum divendor | Tanpa SIMD128 → `BLOOD_CPU=-mno-simd128` |
+| Runtime WASM | wasm3 v0.5.0 (vendored di `host/ThirdParty/wasm3`) | terpasang, libwasm3.a jadi | Tanpa SIMD128, jadi `BLOOD_CPU=-mno-simd128`; batas 64 MiB memori linear |
 | Penyimpanan | SQLCipher 4 (amalgamation) + `openssl@3` 3.6.2 | belum divendor | Sistem SQLite 3.32.3 punya FTS5 tetapi tanpa enkripsi |
 | AI | `https://api.zrouter.dev`, model `gpt-6-luna` | terverifikasi | Konteks 272k token; $0,005/1M input, $0,025/1M output |
 | OCR | Vision `VNRecognizeTextRequest` revisi 2 | belum diukur | Daftar bahasa Big Sur tanpa `id-ID` → uji akurasi dulu |

@@ -51,7 +51,17 @@ Penanda `MARKER-ID-nn`: 10 dari 10 terbaca di semua setelan.
 
 ## Gate 1 - Blood ke WASM di wasm3
 
-Belum jalan: butuh auth GitHub untuk push repo dan menjalankan CI.
+### Yang sudah terbukti (2 Jan 2027)
+
+- `host/ThirdParty/wasm3` v0.5.0 (SHA-256 tarball `b778dd72ee2251f4fe9e2666ee3fe1c26f06f517c3ffce572416db067546536c`) dikompilasi dengan clang 13 jadi `build/libwasm3.a` (216 KB, 242 simbol teks). `scripts/build_c.sh` membangunnya; `m3_emit.c` wajib ikut.
+- Batas keras dipasang saat kompilasi: `-Dd_m3MaxLinearMemoryPages=1024` = 64 MiB memori linear per instance.
+- Uji sambungan host ke modul WASM memakai modul Rust sementara (`wasm32-unknown-unknown`, cdylib) karena Blood belum bisa dibangun: `m3_ParseModule` -> `m3_LoadModule` -> `m3_FindFunction` -> `m3_CallV` -> `m3_GetResultsV`, lalu tulis 4 byte ke `m3_GetMemory` dan panggil fungsi yang membacanya.
+  Hasil: `kuro_schema_version = 1`, memori linear 1.048.576 byte, `kuro_sum = 449` (benar). Modul tanpa impor WASI dimuat dan dipanggil tanpa impor yang dibutuhkan host.
+
+### Yang belum
+
+- Artefak `kuro_core.wasm` dari Blood: butuh auth GitHub untuk push repo dan menjalankan CI `.github/workflows/core.yml`.
+- Uji determinisme: hash `golden.json` dari runner harus sama dengan hasil harness wasm3 di Big Sur.
 
 ## Gate 3 - zrouter.dev
 
